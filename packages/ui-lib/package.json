@@ -34,7 +34,9 @@
     "storybook": "storybook dev -p 6006",
     "test": "run-s test-unit",
     "test-unit": "echo \"No unit tests yet\"",
-    "typecheck": "tsc --project ./tsconfig.json --noEmit"
+    "typecheck": "tsc --project ./tsconfig.json --noEmit",
+    "test-storybook": "vitest run --project=storybook",
+    "postinstall": "playwright install chromium"
   },
   "dependencies": {
     "@your-org/ts-utils": "workspace:^"
@@ -42,13 +44,10 @@
   "devDependencies": {
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.0",
-    "@storybook/addon-essentials": "8.5.8",
-    "@storybook/addon-interactions": "8.5.8",
-    "@storybook/addon-links": "8.5.8",
-    "@storybook/blocks": "8.5.8",
-    "@storybook/react": "8.5.8",
-    "@storybook/react-vite": "8.5.8",
-    "@storybook/test": "8.5.8",
+    "@storybook/addon-docs": "10.5.7",
+    "@storybook/addon-links": "10.5.7",
+    "@storybook/addon-vitest": "10.5.7",
+    "@storybook/react-vite": "10.5.7",
     "@tailwindcss/forms": "0.5.10",
     "@testing-library/dom": "10.4.0",
     "@testing-library/jest-dom": "6.6.3",
@@ -57,14 +56,16 @@
     "@types/node": "22.13.5",
     "@types/react": "18.3.18",
     "@types/react-dom": "18.3.5",
-    "@vitejs/plugin-react-swc": "3.7.1",
-    "@vitest/coverage-v8": "2.1.8",
+    "@vitejs/plugin-react": "5.1.4",
+    "@vitest/browser-playwright": "4.1.10",
+    "@vitest/coverage-v8": "4.1.10",
     "@your-org/eslint-config-bases": "workspace:^",
     "autoprefixer": "10.4.20",
     "cross-env": "7.0.3",
     "eslint": "8.57.1",
     "eslint-plugin-tailwindcss": "3.18.0",
     "npm-run-all2": "7.0.2",
+    "playwright": "1.65.1",
     "postcss": "8.5.3",
     "prettier": "3.5.2",
     "react": "18.3.1",
@@ -74,13 +75,13 @@
     "rooks": "7.14.1",
     "sirv": "3.0.1",
     "sirv-cli": "3.0.1",
-    "storybook": "8.5.8",
+    "storybook": "10.5.7",
     "tailwindcss": "3.4.17",
     "tsup": "8.3.6",
     "typescript": "5.7.3",
-    "vite": "5.4.11",
+    "vite": "7.3.8",
     "vite-tsconfig-paths": "5.1.4",
-    "vitest": "2.1.8"
+    "vitest": "4.1.10"
   },
   "peerDependencies": {
     "@emotion/react": "^11.10.8",
@@ -97,5 +98,8 @@
     "@types/react-dom": {
       "optional": true
     }
+  },
+  "installConfig": {
+    "hoistingLimits": "workspaces"
   }
 }

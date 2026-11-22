@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import type { StoryObj, Meta } from '@storybook/react';
+import type { StoryObj, Meta } from '@storybook/react-vite';
 import React from 'react';
 import { TypedText } from './TypedText';
 
