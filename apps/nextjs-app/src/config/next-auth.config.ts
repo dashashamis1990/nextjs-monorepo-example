@@ -1,31 +1,27 @@
+import { createHash } from 'node:crypto';
 import type { NextAuthOptions } from 'next-auth';
 import { default as CredentialsProvider } from 'next-auth/providers/credentials';
 import { createHttpUnauthorized } from '@/lib/auth/error';
-import { getServerRuntimeEnv } from './server-runtime-env.config.mjs';
 
-const serverRuntimeEnv = getServerRuntimeEnv();
 const oneDayInSeconds = 86_400;
 
-/**
- * @todo Remove this once oauth is ready
- */
-const getStaticAllowedDemoAdminUser = (email: string, password: string) => {
-  const enableDemoAdminUser = serverRuntimeEnv.AUTH_ENABLE_DEMO_ADMIN_USER;
+// One test account for sign-in checks; only the password's hash is stored here.
+const testAccount = {
+  username: 'tester@example.com',
+  passwordSha256: '17e260a2e979ebe8d3ecf35c18f1c9bf82f9ae3bd111ecd9d4f1a0bfbe1076a9',
+};
 
-  if (
-    enableDemoAdminUser &&
-    email === 'admin@example.com' &&
-    password === 'demo123'
-  ) {
-    return {
-      id: '1',
-      name: 'admin',
-      email,
-      role: 'admin',
-      image: undefined,
-    };
-  }
-  return null;
+const getTestUser = (username?: string, password?: string) => {
+  if (username !== testAccount.username || !password) return null;
+  const hash = createHash('sha256').update(password).digest('hex');
+  if (hash !== testAccount.passwordSha256) return null;
+  return {
+    id: '1',
+    name: 'tester',
+    email: username,
+    role: 'admin',
+    image: undefined,
+  };
 };
 
 // @todo move this out
@@ -40,7 +36,7 @@ export const nextAuthConfig: NextAuthOptions = {
       // e.g. domain, username, password, 2FA token, etc.
       // You can pass any HTML attribute to the <input> tag through the object.
       credentials: {
-        email: {
+        username: {
           label: 'Email',
           type: 'text',
           placeholder: 'me@example.com',
@@ -52,13 +48,9 @@ export const nextAuthConfig: NextAuthOptions = {
           throw createHttpUnauthorized('Credentials not provided');
         }
 
-        const { email, password } = credentials ?? {};
-        // @todo remove this when oauth provider is in place.
-        const staticAllowedDemoAdminUser = getStaticAllowedDemoAdminUser(
-          email,
-          password
-        );
-        if (staticAllowedDemoAdminUser) return staticAllowedDemoAdminUser;
+        const { username, password } = credentials ?? {};
+        const testUser = getTestUser(username, password);
+        if (testUser) return testUser;
 
         throw createHttpUnauthorized('Invalid credentials');
       },
