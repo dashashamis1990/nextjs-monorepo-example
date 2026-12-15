@@ -2,37 +2,24 @@
 
 import { withAuth } from 'next-auth/middleware';
 
-type MiddlewareEnabledRouteMatchers = (typeof config.matcher)[number];
-
+// Every page needs a signed-in user; sign-in, API routes and static files do not.
 export const config = {
-  matcher: [
-    '/admin/:path*',
-    // '/profile/:path*'
-  ],
+  matcher: ['/((?!api|_next|auth|favicon\\.ico|.*\\.[a-zA-Z0-9]+$).*)'],
 };
 
-const adminAuthRoutes: MiddlewareEnabledRouteMatchers[] = ['/admin/:path*'];
-
-const isAdminRoute = (
-  pathName: string,
-  adminRoutes: MiddlewareEnabledRouteMatchers[]
-): boolean => {
-  return adminRoutes.some((routePrefix) => {
-    const path = pathName.toLowerCase().trim();
-    if (routePrefix.endsWith(':path*')) {
-      return pathName.startsWith(routePrefix.slice(0, -7));
-    }
-    return path === routePrefix;
-  });
-};
+const adminRoutePrefix = '/admin';
 
 export default withAuth({
   callbacks: {
     authorized: ({ req, token }) => {
-      const { pathname } = req.nextUrl;
-      return (
-        !isAdminRoute(pathname, adminAuthRoutes) || token?.role === 'admin'
-      );
+      if (!token) return false;
+      const isAdminRoute = req.nextUrl.pathname
+        .toLowerCase()
+        .startsWith(adminRoutePrefix);
+      return !isAdminRoute || token.role === 'admin';
     },
+  },
+  pages: {
+    signIn: '/auth/login',
   },
 });
